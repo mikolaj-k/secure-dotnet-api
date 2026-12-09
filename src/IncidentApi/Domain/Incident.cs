@@ -10,6 +10,6 @@
         public required string ReporterId { get; set; }
         public string? AssigneeId { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
-        public List<Attachment> Attachments { get; set; } = new List<Attachment>();
+        public List<Attachment> Attachments { get; set; } = [];
     }
 }
