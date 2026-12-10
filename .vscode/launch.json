@@ -1,0 +1,19 @@
+﻿{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "IncidentApi (https)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/IncidentApi/IncidentApi.csproj",
+            "launchConfigurationId": "https"
+        },
+        {
+            "name": "IncidentApi (http)",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/IncidentApi/IncidentApi.csproj",
+            "launchConfigurationId": "http"
+        }
+    ]
+}

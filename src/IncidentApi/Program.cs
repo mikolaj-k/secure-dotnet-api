@@ -1,4 +1,5 @@
 using IncidentApi.Data;
+using IncidentApi.Domain;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,49 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
+
+app.MapGet("/incidents", async (IncidentsDbContext db) =>
+    await db.Incidents.ToListAsync()
+);
+
+app.MapGet("/incidents/{id}", async (int id, IncidentsDbContext db) =>
+    await db.Incidents.FindAsync(id) is Incident incident
+        ? Results.Ok(incident)
+        : Results.NotFound()
+);
+
+app.MapPost("/incidents", async (Incident incident, IncidentsDbContext db) =>
+{
+    db.Incidents.Add(incident);
+    await db.SaveChangesAsync();
+    return Results.Created($"/incidents/{incident.Id}", incident);
+});
+
+app.MapPut("/incidents/{id}", async (int id, Incident updatedIncident, IncidentsDbContext db) =>
+{
+    var incident = await db.Incidents.FindAsync(id);
+    if (incident is null) return Results.NotFound();
+
+    incident.Title = updatedIncident.Title;
+    incident.Description = updatedIncident.Description;
+    incident.Status = updatedIncident.Status;
+    incident.Severity = updatedIncident.Severity;
+    incident.AssigneeId = updatedIncident.AssigneeId;
+    incident.Attachments = updatedIncident.Attachments;
+
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+app.MapDelete("/incidents/{id}", async (int id, IncidentsDbContext db) =>
+{
+    var incident = await db.Incidents.FindAsync(id);
+    if (incident is null) return Results.NotFound();
+
+    db.Incidents.Remove(incident);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
 
 app.UseHttpsRedirection();
 app.Run();

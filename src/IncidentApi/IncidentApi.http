@@ -1,1 +1,51 @@
-@IncidentApi_HostAddress = http://localhost:5030
+﻿# Start the API with F5 first (launch profile "https").
+# Run "Create incident" first - the following requests reuse its generated id.
+# Severity: 0 = Low, 1 = Medium, 2 = High, 3 = Critical
+# Status:   0 = New, 1 = InProgress, 2 = Resolved, 3 = Closed
+
+@IncidentApi_HostAddress = https://localhost:7290
+@incidentId = {{createIncident.response.body.$.id}}
+
+### OpenAPI document
+GET {{IncidentApi_HostAddress}}/openapi/v1.json
+
+### Create incident
+# @name createIncident
+POST {{IncidentApi_HostAddress}}/incidents
+Content-Type: application/json
+
+{
+  "title": "Database connection timeout",
+  "description": "Checkout service cannot reach the orders database.",
+  "severity": 2,
+  "status": 0,
+  "reporterId": "user-001",
+  "assigneeId": null,
+  "attachments": []
+}
+
+### Get all incidents
+GET {{IncidentApi_HostAddress}}/incidents
+
+### Get incident by id
+GET {{IncidentApi_HostAddress}}/incidents/{{incidentId}}
+
+### Update incident
+PUT {{IncidentApi_HostAddress}}/incidents/{{incidentId}}
+Content-Type: application/json
+
+{
+  "title": "Database connection timeout",
+  "description": "Connection pool exhausted - increased max pool size.",
+  "severity": 2,
+  "status": 1,
+  "reporterId": "user-001",
+  "assigneeId": "user-002",
+  "attachments": []
+}
+
+### Delete incident
+DELETE {{IncidentApi_HostAddress}}/incidents/{{incidentId}}
+
+### Get non-existing incident (expects 404)
+GET {{IncidentApi_HostAddress}}/incidents/999999
