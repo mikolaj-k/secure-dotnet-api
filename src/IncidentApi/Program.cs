@@ -18,12 +18,13 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
-app.MapGet("/incidents", async (IncidentsDbContext db) =>
-    await db.Incidents.ToListAsync()
+app.MapGet("/incidents", async (IncidentsDbContext db, CancellationToken cancellationToken) =>
+    await db.Incidents.Include(incident => incident.Attachments).ToListAsync(cancellationToken)
 );
 
-app.MapGet("/incidents/{id}", async (int id, IncidentsDbContext db) =>
-    await db.Incidents.FindAsync(id) is Incident incident
+app.MapGet("/incidents/{id}", async (int id, IncidentsDbContext db, CancellationToken cancellationToken) =>
+    await db.Incidents.Include(incident => incident.Attachments)
+        .FirstOrDefaultAsync(incident => incident.Id == id, cancellationToken) is Incident incident
         ? Results.Ok(incident)
         : Results.NotFound()
 );

@@ -21,7 +21,15 @@ Content-Type: application/json
   "status": 0,
   "reporterId": "user-001",
   "assigneeId": null,
-  "attachments": []
+  "attachments": [
+    {
+      "fileName": "diagnostics.txt",
+      "contentType": "text/plain",
+      "sizeBytes": 128,
+      "storageKey": "sample/diagnostics.txt",
+      "uploadedAt": "2026-01-01T12:00:00Z"
+    }
+  ]
 }
 
 ### Get all incidents
